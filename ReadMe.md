@@ -1,11 +1,11 @@
-# Projet AI31
+# AI31
 
 ## Installation
 
 1) Mettre en place l'environnement virtuel avec la commande : 
 
 `python3 -m venv .venv`
-(ou simplement python)
+(python3 ou simplement python)
 
 2) Activer l'environnement virtuel avec la commande :
 
@@ -18,10 +18,6 @@
 3) installer les dépendances à l'aide de cette commande :
 
 `pip install -r requirements.txt`
-
-4) Initialiser et populer la base de données à l'aide des scripts du rendu 3.
-
-5) Créer er renseigner le fichier ".env" en y mettant les informations de la base de données.
 
 ## Notes de dev
 
