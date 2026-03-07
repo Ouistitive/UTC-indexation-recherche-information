@@ -1,0 +1,14 @@
+# Source - https://stackoverflow.com/a/1884277
+# Posted by Todd Gamblin, modified by community. See post 'Timeline' for change history
+# Retrieved 2026-03-04, License - CC BY-SA 4.0
+
+
+def find_nth(haystack: str, needle: str, n: int) -> int:
+    """
+    haystack = whole text, needle = what you need to find
+    """
+    start = haystack.find(needle)
+    while start >= 0 and n > 1:
+        start = haystack.find(needle, start + len(needle))
+        n -= 1
+    return start

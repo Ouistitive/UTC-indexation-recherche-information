@@ -1,5 +1,10 @@
 # AI31
 
+## Membres
+
+- TEA Steven
+- GODIN Noé
+
 ## Installation
 
 1) Mettre en place l'environnement virtuel avec la commande : 
