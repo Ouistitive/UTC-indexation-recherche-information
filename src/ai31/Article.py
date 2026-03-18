@@ -11,11 +11,24 @@ class Article:
     Represents an article from an HTML bulletin file
     """
 
-    def __init__(self, path):
+    def __init__(self):
         """
         instantiate an article by setting its attributes
         :param path: path object of an article file
         """
+        self.path = ""
+        self.text_content = ""
+        self.numero_article = ""
+        self.images = []
+        self.numero_bulletin = -1
+        self.titre = ""
+        self.date = ""
+        self.rubrique = ""
+        self.auteur = ""
+        self.texte = ""
+        self.contact = ""
+
+    def from_htm(self, path) -> None:
         self.path = path
         self.text_content = read_article(path)
         self.numero_article = path.stem
@@ -29,7 +42,27 @@ class Article:
         self.contact = ""
         self.__set_all()
 
-    def __set_bulletin_number(self):
+    def from_xml(
+        self,
+        article: str,
+        bulletin: str,
+        date: str,
+        rubrique: str,
+        titre: str,
+        auteur: str,
+        texte: str,
+        contact: str,
+    ) -> None:
+        self.numero_article = article
+        self.numero_bulletin = bulletin
+        self.date = date
+        self.rubrique = rubrique
+        self.titre = titre
+        self.auteur = auteur
+        self.texte = texte
+        self.contact = contact
+
+    def __set_numero_bulletin(self) -> None:
         """
         Set the bulletin number attribute
         """
@@ -42,7 +75,7 @@ class Article:
             "\\d{3}", (self.text_content[pos_start + idx : pos_end])
         ).group(0)
 
-    def __set_date(self):
+    def __set_date(self) -> None:
         """
         Set the date attribute
         """
@@ -54,7 +87,7 @@ class Article:
         ).group(0)
         self.date = convert_date(unformatted_date)
 
-    def __set_title(self) -> None:
+    def __set_titre(self) -> None:
         """
         Set the title attribute
         """
@@ -65,6 +98,7 @@ class Article:
         self.titre = unescape(
             full_title[title_start:].strip()
         )  # unescape -> convert éèà... strip -> remove spaces
+        self.titre = self.titre.replace("&", "&amp;")
 
     def __set_rubrique(self) -> None:
         """
@@ -137,7 +171,7 @@ class Article:
             self.images.append(Image(image_url, legend))
             text = text[index + len(pattern) :]
 
-    def __set_text(self) -> None:
+    def __set_texte(self) -> None:
         """
         Set the text attribute
         """
@@ -148,7 +182,7 @@ class Article:
         ## Source - https://stackoverflow.com/a/12982689
         clean_r = re.compile("<.*?>")
         clean_text = re.sub(clean_r, "", raw_html)
-        self.texte = clean_text.replace("\n", " ")
+        self.texte = clean_text.replace("\n", " ").replace("&", "&amp;")
 
     def __set_contact(self) -> None:
         """
@@ -214,10 +248,10 @@ class Article:
         call every function to extract specific meta-data from article
         """
         self.__set_date()
-        self.__set_title()
-        self.__set_bulletin_number()
+        self.__set_titre()
+        self.__set_numero_bulletin()
         self.__set_rubrique()
         self.__set_auteur()
         self.__set_images()
-        self.__set_text()
+        self.__set_texte()
         self.__set_contact()

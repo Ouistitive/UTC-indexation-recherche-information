@@ -1,4 +1,4 @@
-def convert_date(date):
+def convert_date(date: str):
     """
     Convert a date from the document's format (yyyy/MM/dd) into the wanted format (dd/MM/yyyy)
     :param date: date in format yyyy/MM/dd to convert

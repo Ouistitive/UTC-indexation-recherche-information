@@ -12,3 +12,10 @@ def find_nth(haystack: str, needle: str, n: int) -> int:
         start = haystack.find(needle, start + len(needle))
         n -= 1
     return start
+
+
+def get_article_content(article) -> str:
+    """
+    Get the full content of an article, including text and titles
+    """
+    return article.texte + " " + article.titre
