@@ -192,10 +192,9 @@ class Article:
         pos_contacts = self.text_content.find(marker)
         pos_start = self.text_content.find('<p class="style44">', pos_contacts)
         pos_end = self.text_content.find("</p>", pos_start)
-        raw = self.text_content[pos_start:pos_end]
-        match = re.search(r'href="mailto:([^"]+)"', raw)
-        if match:
-            self.contact = match.group(1)
+        raw = unescape(self.text_content[pos_start:pos_end])
+        clean_r = re.compile("<.*?>")
+        self.contact = re.sub(clean_r, "", raw).strip().replace("&", "&amp;")
 
     def convert_to_xml(self) -> str:
         """
