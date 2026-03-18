@@ -8,7 +8,8 @@ def corpus_to_xml() -> None:
     """
     articles_xml = []
     for path in iterate_articles():
-        article = Article(path)
+        article = Article()
+        article.from_htm(path)
         articles_xml.append(article.convert_to_xml())
 
     corpus = "<corpus>\n"
@@ -22,10 +23,11 @@ def corpus_to_xml() -> None:
 
 def td1() -> None:
     """
-    print all articles and generate the XML file.
+    Print all articles and generate the XML file.
     """
     for path in iterate_articles():
-        article = Article(path)
+        article = Article()
+        article.from_htm(path)
         print(article)
     corpus_to_xml()
 
