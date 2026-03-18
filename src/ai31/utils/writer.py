@@ -2,6 +2,8 @@ import re
 
 from utils.reader import ROOT, read_article, read_articles_from_xml
 
+from utils.corpus import build_tokenized_articles
+
 
 def substitute(stem_function=None) -> None:
     """
@@ -58,8 +60,45 @@ def write_token_evaluator(token_dict, filename: str) -> None:
     output_path = ROOT / filename
 
     result = f"{'Article'}\t{'Token'}\ttf_td\t{'idf'}\ttf-idf\n"
-    for (numero, word), (tf, idf, tf_idf) in sorted(token_dict.items(), key=lambda item: (int(item[0][0]), item[0][1])):
+    for (numero, word), (tf, idf, tf_idf) in sorted(
+        token_dict.items(), key=lambda item: (int(item[0][0]), item[0][1])
+    ):
         result += f"{numero}\t{word}\t{tf}\t{idf:.4f}\t{tf_idf:.4f}\n"
 
     with open(output_path, "w", encoding="utf-8") as f:
         f.write(result)
+
+
+def write_inverted_index(index: dict, filename: str) -> None:
+    """
+    Write inverted index to a TSV file.
+    Format: term\tdoc67068.titre, doc67071.texte, ...\tGLOBAL_FREQUENCY
+    """
+    output_path = ROOT / filename
+    with open(output_path, "w", encoding="utf-8") as f:
+        for term, postings in sorted(index.items()):
+            # postings.keys() -> [(doc_id: str, field: str), ...]  e.g. [("67068", "titre"), ("67071", "texte"), ...]
+            refs = []
+            sorted_postings = sorted(postings.keys(), key=lambda posting: (int(posting[0]), posting[1]))
+            for doc_id, field in sorted_postings:
+                refs.append(f"doc{doc_id}.{field}")
+
+            freq_globale = sum(postings.values())  # total occurrences across all docs
+            f.write(f"{term}\t{', '.join(refs)}\t{freq_globale}\n")
+
+
+def words_stats(articles, stemmed_articles, filename: str) -> None:
+    """
+        Generate a file with Original word, Stemmed word,
+    :return:
+    """
+    output_path = ROOT / (filename + "_lemme.tsv")
+    content_articles = build_tokenized_articles(articles)
+    content_stemmed_articles = build_tokenized_articles(stemmed_articles)
+    # content_stemmed_articles = [(article1, [token1, token2, ...]), (article2, [token1,...])...]
+    with open(output_path, "w", encoding="utf-8") as f:
+        for (_, tokens), (_, stemmed_tokens) in zip(
+            content_articles, content_stemmed_articles  # iterate both corpora in parallel, article by article
+        ):
+            for token, stemmed_token in zip(tokens, stemmed_tokens):  # pair each original token with its stemmed form
+                f.write(f"{token}\t{stemmed_token}\n")

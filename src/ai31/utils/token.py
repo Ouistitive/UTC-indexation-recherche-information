@@ -30,7 +30,7 @@ def segmente(article_content, stem_function=None) -> list:
     """
     tokenized_article_content = []
     for word in re.split(" |/|'", article_content):
-        tokenized_word = tokenize(word,stem_function)
+        tokenized_word = tokenize(word, stem_function)
         # tokenized_word = word
         if tokenized_word:  # Only add if it's not an empty string
             tokenized_article_content.append(tokenized_word)

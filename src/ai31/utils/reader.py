@@ -28,7 +28,7 @@ def read_articles_from_xml(stem_function=None) -> list:
     Read the XML file to build all the article objects and returns it
     """
     from Article import Article
-    
+
     path = ROOT / "bulletins.xml"
     tree = ET.parse(path)
     root = tree.getroot()
@@ -38,9 +38,9 @@ def read_articles_from_xml(stem_function=None) -> list:
         bulletin = document.find("bulletin").text
         date = document.find("date").text
         rubrique = document.find("rubrique").text
-        titre = " ".join(segmente(document.find("title").text,stem_function))
+        titre = " ".join(segmente(document.find("title").text, stem_function))
         auteur = document.find("auteur").text
-        texte = " ".join(segmente(document.find("texte").text,stem_function))
+        texte = " ".join(segmente(document.find("texte").text, stem_function))
         contact = ""
         images = []
         if document.find("contact") != None:
