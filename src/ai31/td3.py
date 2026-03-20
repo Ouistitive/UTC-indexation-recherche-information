@@ -26,11 +26,11 @@ def td3() -> None:
     articles = read_articles_from_xml()
     articles_snowball = read_articles_from_xml(snowball_stem_function)
     # articles_spacy = read_articles_from_xml(spacy_stem_function)
-    words_stats(articles, articles_snowball, "Snowball")
-    # words_stats(articles, articles_spacy, "Spacy")
+    words_stats(articles, articles_snowball, "td3-Snowball")
+    # words_stats(articles, articles_spacy, "td3-Spacy")
 
     index = build_inverted_index(articles_snowball, snowball_stem_function)
-    write_inverted_index(index, "inverted_index.tsv")
+    write_inverted_index(index, "td3-inverted_index.tsv")
 
     fin = time.time()
     print(f"L'opération a pris {fin - debut:.4f} secondes.")

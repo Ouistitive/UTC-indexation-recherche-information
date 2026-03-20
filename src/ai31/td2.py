@@ -18,8 +18,8 @@ def td2() -> None:
     anti_dictionary_threshold = 1.8142  # 3e quartile
     token_evaluator = TokenEvaluator(articles, anti_dictionary_threshold)
 
-    write_token_evaluator(token_evaluator.dictionary, "token_evaluator.tsv")
-    write_token_evaluator(token_evaluator.anti_dictionary, "anti_dictionary.tsv")
+    write_token_evaluator(token_evaluator.dictionary, "td2-token_evaluator.tsv")
+    write_token_evaluator(token_evaluator.anti_dictionary, "td2-anti_dictionary.tsv")
     substitute(stem_function)
 
     fin = time.time()

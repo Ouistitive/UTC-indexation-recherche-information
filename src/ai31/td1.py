@@ -16,7 +16,7 @@ def corpus_to_xml() -> None:
     corpus += "\n".join("\t" + doc.replace("\n", "\n\t") for doc in articles_xml)
     corpus += "\n</corpus>\n"
 
-    output_path = ROOT / "bulletins.xml"
+    output_path = ROOT / "td1-bulletins.xml"
     with open(output_path, "w", encoding="utf-8") as f:
         f.write(corpus)
 

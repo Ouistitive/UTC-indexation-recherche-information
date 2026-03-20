@@ -10,7 +10,7 @@ def substitute(stem_function=None) -> None:
     With the bulletin.xml, removes all meaningless words from anti_dictionary.xml and create bulletins_tokenized.xml
     """
     articles = read_articles_from_xml(stem_function)
-    texte = read_article("anti_dictionary.tsv").split("\n")
+    texte = read_article("td2-anti_dictionary.tsv").split("\n")
     anti_dict = {}
     articles_xml = []
 
@@ -46,7 +46,7 @@ def substitute(stem_function=None) -> None:
     corpus += "\n".join("\t" + doc.replace("\n", "\n\t") for doc in articles_xml)
     corpus += "\n</corpus>\n"
 
-    output_path = ROOT / "bulletins_filtered.xml"
+    output_path = ROOT / "td2-td3-bulletins_filtered.xml"
     with open(output_path, "w", encoding="utf-8") as f:
         f.write(corpus)
 

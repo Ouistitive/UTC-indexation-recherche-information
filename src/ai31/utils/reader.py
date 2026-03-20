@@ -29,7 +29,7 @@ def read_articles_from_xml(stem_function=None) -> list:
     """
     from Article import Article
 
-    path = ROOT / "bulletins.xml"
+    path = ROOT / "td1-bulletins.xml"
     tree = ET.parse(path)
     root = tree.getroot()
     articles = []
