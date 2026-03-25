@@ -7,6 +7,8 @@
 
 ## Installation
 
+Pré-requis : Python 3.11 ou supérieur
+
 1) Mettre en place l'environnement virtuel avec la commande : 
 
 `python3 -m venv .venv`

@@ -1,7 +1,12 @@
 import time
 
 from TokenEvaluator import TokenEvaluator
-from utils.writer import substitute, write_token_evaluator, words_stats, write_inverted_index
+from utils.writer import (
+    substitute,
+    write_token_evaluator,
+    words_stats,
+    write_inverted_index,
+)
 from utils.reader import read_articles_from_xml
 from utils.corpus import build_inverted_index
 

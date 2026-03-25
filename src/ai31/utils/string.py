@@ -3,6 +3,9 @@
 # Retrieved 2026-03-04, License - CC BY-SA 4.0
 
 
+import re
+
+
 def find_nth(haystack: str, needle: str, n: int) -> int:
     """
     haystack = whole text, needle = what you need to find
@@ -19,3 +22,18 @@ def get_article_content(article) -> str:
     Get the full content of an article, including text and titles
     """
     return article.texte + " " + article.titre
+
+
+def is_specific_word(word: str) -> bool:
+    """
+    Check if the word is a number or a date
+    """
+    if word.isdigit():
+        return True
+
+    # Check if string is a date
+    unformatted_date = re.search("\\d{2}\\/\\d{2}\\/\\d{4}", word)
+    if unformatted_date == None:
+        return False
+    else:
+        return True

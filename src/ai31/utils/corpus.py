@@ -21,11 +21,11 @@ def build_inverted_index(articles: list, stem_function=None) -> dict:
     Returns {term: {(doc_id, field): tf}} for fields: titre, texte, rubrique, date.
     """
     FIELDS = {
-        "titre":    lambda a: a.titre.split(),
-        "texte":    lambda a: a.texte.split(),
+        "titre": lambda a: a.titre.split(),
+        "texte": lambda a: a.texte.split(),
         "rubrique": lambda a: segmente(a.rubrique, stem_function),
-        "date":     lambda a: [a.date],
-        "auteur":   lambda a: segmente(a.auteur),
+        "date": lambda a: [a.date],
+        "auteur": lambda a: segmente(a.auteur),
         "bulletin": lambda a: [a.numero_bulletin],
     }
     # index = {
@@ -37,12 +37,20 @@ def build_inverted_index(articles: list, stem_function=None) -> dict:
     for article in articles:
         doc_id = article.numero_article
         for field_name, get_tokens in FIELDS.items():
-            tokens = get_tokens(article)              # token list for this field (e.g. ["innov", "robot", ...])
-            for term in set(tokens):                  # set() to avoid recomputing tf for a term already seen
-                tf = calculate_tf(term, tokens)       # number of occurrences of the term in this field
+            tokens = get_tokens(
+                article
+            )  # token list for this field (e.g. ["innov", "robot", ...])
+            for term in set(
+                tokens
+            ):  # set() to avoid recomputing tf for a term already seen
+                tf = calculate_tf(
+                    term, tokens
+                )  # number of occurrences of the term in this field
                 if term not in index:
-                    index[term] = {}                  # first occurrence of the term: create its entry
-                index[term][(doc_id, field_name)] = tf  # e.g. index["innov"][(67068, "titre")] = 3
+                    index[term] = {}  # first occurrence of the term: create its entry
+                index[term][
+                    (doc_id, field_name)
+                ] = tf  # e.g. index["innov"][(67068, "titre")] = 3
     return index
 
 

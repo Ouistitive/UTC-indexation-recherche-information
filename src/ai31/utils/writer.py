@@ -79,7 +79,9 @@ def write_inverted_index(index: dict, filename: str) -> None:
         for term, postings in sorted(index.items()):
             # postings.keys() -> [(doc_id: str, field: str), ...]  e.g. [("67068", "titre"), ("67071", "texte"), ...]
             refs = []
-            sorted_postings = sorted(postings.keys(), key=lambda posting: (int(posting[0]), posting[1]))
+            sorted_postings = sorted(
+                postings.keys(), key=lambda posting: (int(posting[0]), posting[1])
+            )
             for doc_id, field in sorted_postings:
                 refs.append(f"doc{doc_id}.{field}")
 
@@ -98,7 +100,10 @@ def words_stats(articles, stemmed_articles, filename: str) -> None:
     # content_stemmed_articles = [(article1, [token1, token2, ...]), (article2, [token1,...])...]
     with open(output_path, "w", encoding="utf-8") as f:
         for (_, tokens), (_, stemmed_tokens) in zip(
-            content_articles, content_stemmed_articles  # iterate both corpora in parallel, article by article
+            content_articles,
+            content_stemmed_articles,  # iterate both corpora in parallel, article by article
         ):
-            for token, stemmed_token in zip(tokens, stemmed_tokens):  # pair each original token with its stemmed form
+            for token, stemmed_token in zip(
+                tokens, stemmed_tokens
+            ):  # pair each original token with its stemmed form
                 f.write(f"{token}\t{stemmed_token}\n")

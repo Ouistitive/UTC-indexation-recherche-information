@@ -58,3 +58,18 @@ def read_articles_from_xml(stem_function=None) -> list:
         )
         articles.append(article)
     return articles
+
+
+def read_inverted_index() -> dict:
+    path = ROOT / "td3-inverted_index.tsv"
+    dictionary = {}
+    with open(path, "r") as f:
+        file_content = f.read()
+        file_content_splitted = file_content.split("\n")
+        file_content_splitted = file_content_splitted
+        for line in file_content_splitted:
+            words = line.split("\t")
+            if not words[0] in dictionary and len(words) > 2:
+                dictionary[words[0]] = words[1]
+
+    return dictionary
