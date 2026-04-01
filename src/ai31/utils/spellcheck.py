@@ -77,6 +77,7 @@ def correct_lemme(
     If lemme not in lexicon
     """
     candidates = prefix_search(lemme, lexicon, seuil_min, seuil_max, seuil_proximite)
+    print(candidates)
 
     match len(candidates):
         case 0:
