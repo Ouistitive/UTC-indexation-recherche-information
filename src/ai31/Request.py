@@ -1,6 +1,7 @@
 from utils.spellcheck import correct_lemme
 from utils.reader import read_inverted_index
 
+
 class Request:
     def search_words(self, stem_function):
         for mot in self.words_dictionary:
