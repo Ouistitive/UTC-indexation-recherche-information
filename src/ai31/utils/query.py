@@ -1,3 +1,12 @@
+"""
+Extraction des composantes d'une requête en langage naturel.
+
+Chaque domaine expose :
+- _trouver_*()  : localise le match (privé, partagé entre extraire et supprimer)
+- extraire_*()  : retourne uniquement la valeur extraite
+- supprimer_*() : retourne uniquement le texte nettoyé
+"""
+
 import re
 import io
 import contextlib
@@ -5,6 +14,7 @@ from typing import Optional
 
 from nltk.stem.snowball import FrenchStemmer
 from utils.spellcheck import correct_lemme
+from utils.vocabulaire import MOTS_VIDES_REQUETE, RUBRIQUES_CONNUES
 
 _stemmer = FrenchStemmer()
 SEUIL_MIN = 3
@@ -19,7 +29,7 @@ _ANNEE = r"(?:19|20)\d{2}"
 _DATE_FR = rf"\d{{1,2}}\s+{_MOIS}\s+{_ANNEE}"
 _DATE_SLASH = rf"\d{{1,2}}/\d{{1,2}}/(?:19|20)\d{{2}}"
 
-_DATE_PATTERNS = [
+_DATE_PATTERNS: list[tuple[str, str]] = [
     (rf"entre\s+le\s+({_DATE_FR})\s+et\s+le\s+({_DATE_FR})", "range"),
     (rf"entre\s+({_DATE_SLASH})\s+et\s+({_DATE_SLASH})", "range"),
     (rf"entre\s+({_ANNEE})\s+et\s+({_ANNEE})", "range"),
@@ -38,278 +48,122 @@ _DATE_PATTERNS = [
     (rf"\b({_ANNEE})\b", "exact"),
 ]
 
-RUBRIQUES_CONNUES = [
-    "Horizons Enseignement",
-    "Horizon Enseignement",
-    "En direct des laboratoires",
-    "Actualités Innovations",
-    "Actualité Innovation",
-    "Focus",
-    "A lire",
-    "événement",
-    "évènement",
+_PATTERN_SANS_IMAGE = r"\bsans\s+images?\b"
+_PATTERN_AVEC_IMAGE = (
+    r"\b(?:avec\s+des?\s+images?|contenant\s+une?\s+images?"
+    r"|qui\s+ont\s+des?\s+images?|possédant\s+(?:une?\s+)?images?"
+    r"|ayant\s+des?\s+images?|une?\s+image)\b"
+)
+
+_PATTERNS_TITRE = [
+    rf"dont\s+le\s+titre\s+contient\s+les?\s+(?:mots?|termes?)\s+[«\"]?([\w\s]+?)[»\"]?"
+    rf"(?:\s+et\s+le\s+(?:mot|terme)\s+[«\"]?([\w\s]+?)[»\"]?)?(?=[,\.?!\s]|$)",
+    r"dont\s+le\s+titre\s+(?:évoque|mentionne|contient)\s+[«\"]?([\w\s]+?)[»\"]?(?=[,\.?!\s]|$)",
+    r"contenant\s+le\s+mot\s+[«\"]?([\w]+)[»\"]?",
 ]
 
-MOTS_VIDES_REQUETE = {
-    # verbes introducteurs
-    "afficher",
-    "affiche",
-    "cherche",
-    "chercher",
-    "donner",
-    "donne",
-    "lister",
-    "listez",
-    "rechercher",
-    "recherche",
-    "retourner",
-    "retournez",
-    "trouver",
-    "trouve",
-    "obtenir",
-    "veux",
-    "voudrais",
-    "aimerais",
-    "souhaite",
-    "souhaites",
-    "souhaitons",
-    # pronoms
-    "je",
-    "nous",
-    "vous",
-    "il",
-    "ils",
-    "elle",
-    "elles",
-    "ce",
-    "cet",
-    "cette",
-    "ces",
-    # articles
-    "un",
-    "une",
-    "des",
-    "le",
-    "la",
-    "les",
-    "du",
-    "de",
-    "d",
-    "l",
-    # prépositions / conjonctions
-    "au",
-    "aux",
-    "en",
-    "dans",
-    "sur",
-    "pour",
-    "par",
-    "avec",
-    "entre",
-    "après",
-    "avant",
-    "que",
-    "qui",
-    "quoi",
-    "dont",
-    "où",
-    "si",
-    "car",
-    "donc",
-    # interrogatifs
-    "quels",
-    "quelles",
-    "quel",
-    "quelle",
-    # noms génériques de requête
-    "articles",
-    "article",
-    "bulletins",
-    "bulletin",
-    "rubriques",
-    "rubrique",
-    "liste",
-    "listes",
-    "tous",
-    "tout",
-    "toutes",
-    "toute",
-    # participes liés aux articles
-    "parus",
-    "paru",
-    "parue",
-    "publiés",
-    "publiée",
-    "publié",
-    "écrits",
-    "écrit",
-    "écrite",
-    "datés",
-    "daté",
-    "liés",
-    "lié",
-    # verbes relatifs
-    "parlant",
-    "parlent",
-    "parle",
-    "traitant",
-    "traite",
-    "évoquant",
-    "évoque",
-    "évoquent",
-    "mentionnant",
-    "mentionne",
-    "contenant",
-    "contient",
-    "contiennent",
-    "concernant",
-    "concerne",
-    "impliquant",
-    "possédant",
-    "possède",
-    "portant",
-    "porte",
-    # titre / contenu
-    "titre",
-    "contenu",
-    "mot",
-    "mots",
-    "terme",
-    "termes",
-    # opérateurs (ne doivent pas être des mots-clés)
-    "ou",
-    "et",
-    "mais",
-    "ni",
-    "non",
-    "pas",
-    "aucun",
-    "aucune",
-    # auxiliaires et divers
-    "avoir",
-    "être",
-    "est",
-    "sont",
-    "ont",
-    "soit",
-    "voir",
-    "ne",
-    "mois",
-    "date",
-    "dates",
-    "domaine",
-    "propos",
-    "sujet",
-    "fois",
-    "résultats",
-    "cités",
-    "cité",
-    "voici",
-    "voilà",
-    "même",
-    "aussi",
-    "plus",
-    "moins",
-    "focus",
-    "horizon",
-}
+_PATTERN_NOT = (
+    r"(?:mais|non)\s+pas\s+"
+    r"(?:(?:au\s+mois\s+de|de|du|la|le|les|d['''])\s+)?(.+?)(?=[,\.?!]|$)"
+)
 
 
-def extraire_dates(texte: str) -> tuple[str, Optional[str], Optional[str]]:
+def _trouver_date(texte: str) -> tuple[Optional[re.Match], str]:
     for pattern, kind in _DATE_PATTERNS:
         m = re.search(pattern, texte, re.IGNORECASE)
         if m:
-            if kind == "range":
-                d_min, d_max = m.group(1).strip(), m.group(2).strip()
-            elif kind == "after":
-                d_min, d_max = m.group(1).strip(), None
-            else:
-                d_min = d_max = m.group(1).strip()
-            texte = texte[: m.start()] + " " + texte[m.end() :]
-            return texte.strip(), d_min, d_max
-    return texte, None, None
+            return m, kind
+    return None, ""
 
 
-def extraire_rubrique(texte: str) -> tuple[str, Optional[str]]:
+def _trouver_rubrique(texte: str) -> tuple[Optional[re.Match], Optional[str]]:
     for rubrique in sorted(RUBRIQUES_CONNUES, key=len, reverse=True):
         m = re.search(re.escape(rubrique), texte, re.IGNORECASE)
         if m:
-            texte = texte[: m.start()] + " " + texte[m.end() :]
-            return texte.strip(), rubrique
-    return texte, None
+            return m, rubrique
+    return None, None
 
 
-def extraire_image(texte: str) -> tuple[str, Optional[bool]]:
-    m = re.search(r"\bsans\s+images?\b", texte, re.IGNORECASE)
+def _trouver_image(texte: str) -> tuple[Optional[re.Match], Optional[bool]]:
+    m = re.search(_PATTERN_SANS_IMAGE, texte, re.IGNORECASE)
     if m:
-        return texte[: m.start()] + " " + texte[m.end() :], False
-
-    m = re.search(
-        r"\b(?:avec\s+des?\s+images?|contenant\s+une?\s+images?"
-        r"|qui\s+ont\s+des?\s+images?|possédant\s+(?:une?\s+)?images?"
-        r"|ayant\s+des?\s+images?|une?\s+image)\b",
-        texte,
-        re.IGNORECASE,
-    )
+        return m, False
+    m = re.search(_PATTERN_AVEC_IMAGE, texte, re.IGNORECASE)
     if m:
-        return texte[: m.start()] + " " + texte[m.end() :], True
+        return m, True
+    return None, None
 
-    return texte, None
 
-
-def extraire_titre_contient(texte: str) -> tuple[str, list[str]]:
-    patterns = [
-        rf"dont\s+le\s+titre\s+contient\s+les?\s+(?:mots?|termes?)\s+[«\"]?([\w\s]+?)[»\"]?"
-        rf"(?:\s+et\s+le\s+(?:mot|terme)\s+[«\"]?([\w\s]+?)[»\"]?)?(?=[,\.?!\s]|$)",
-        r"dont\s+le\s+titre\s+(?:évoque|mentionne|contient)\s+[«\"]?([\w\s]+?)[»\"]?(?=[,\.?!\s]|$)",
-        r"contenant\s+le\s+mot\s+[«\"]?([\w]+)[»\"]?",
-    ]
-    for pattern in patterns:
+def _trouver_titre(texte: str) -> Optional[re.Match]:
+    for pattern in _PATTERNS_TITRE:
         m = re.search(pattern, texte, re.IGNORECASE)
         if m:
-            mots = [
-                w
-                for grp in m.groups()
-                if grp
-                for w in grp.strip().split()
-                if w.lower() not in MOTS_VIDES_REQUETE and len(w) > 1
-            ]
-            texte = texte[: m.start()] + " " + texte[m.end() :]
-            return texte.strip(), mots
-    return texte, []
+            return m
+    return None
 
 
-def extraire_operateurs_exclusions(texte: str) -> tuple[str, list[str], list[str]]:
-    operateurs: list[str] = []
-    mots_exclus: list[str] = []
+def _trouver_not(texte: str) -> Optional[re.Match]:
+    return re.search(_PATTERN_NOT, texte, re.IGNORECASE)
 
-    m = re.search(
-        r"(?:mais|non)\s+pas\s+(?:(?:au\s+mois\s+de|de|du|la|le|les|d['''])\s+)?(.+?)(?=[,\.?!]|$)",
-        texte,
-        re.IGNORECASE,
-    )
-    if m:
-        mots_exclus = [
-            w.strip(".,?!'\"«»")
-            for w in m.group(1).strip().split()
-            if w.lower() not in MOTS_VIDES_REQUETE and len(w) > 1
-        ]
-        texte = texte[: m.start()] + " " + texte[m.end() :]
+def extraire_dates(texte: str) -> tuple[Optional[str], Optional[str]]:
+    m, kind = _trouver_date(texte)
+    if m is None:
+        return None, None
+    if kind == "range":
+        return m.group(1).strip(), m.group(2).strip()
+    if kind == "after":
+        return m.group(1).strip(), None
+    v = m.group(1).strip()
+    return v, v
+
+
+def extraire_rubrique(texte: str) -> Optional[str]:
+    _, rubrique = _trouver_rubrique(texte)
+    return rubrique
+
+
+def extraire_image(texte: str) -> Optional[bool]:
+    _, value = _trouver_image(texte)
+    return value
+
+
+def extraire_titre_contient(texte: str) -> list[str]:
+    m = _trouver_titre(texte)
+    if m is None:
+        return []
+    return [
+        w
+        for grp in m.groups()
+        if grp
+        for w in grp.strip().split()
+        if w.lower() not in MOTS_VIDES_REQUETE and len(w) > 1
+    ]
+
+
+def extraire_operateurs(texte: str) -> list[str]:
+    operateurs = []
+    if _trouver_not(texte):
         operateurs.append("NOT")
-
     if re.search(r"\bou\b|\bsoit\b", texte, re.IGNORECASE):
         operateurs.append("OR")
     if re.search(r"\bet\b", texte, re.IGNORECASE):
         operateurs.append("AND")
-    if not operateurs:
-        operateurs.append("AND")
+    return operateurs or ["AND"]
 
-    return texte.strip(), operateurs, mots_exclus
+
+def extraire_mots_exclus(texte: str) -> list[str]:
+    m = _trouver_not(texte)
+    if m is None:
+        return []
+    return [
+        w.strip(".,?!'\"«»")
+        for w in m.group(1).strip().split()
+        if w.lower() not in MOTS_VIDES_REQUETE and len(w) > 1
+    ]
 
 
 def extraire_mots_cles(texte: str, inverted_index: dict) -> list[str]:
     lexicon = set(inverted_index.keys())
-
     texte = re.sub(r"[?!;:,«»\"\(\)]", " ", texte)
     texte = re.sub(r"\s+", " ", texte).strip()
 
@@ -340,3 +194,31 @@ def extraire_mots_cles(texte: str, inverted_index: dict) -> list[str]:
                 mots_cles.append(mot_lower)
 
     return mots_cles
+
+def _supprimer_match(texte: str, m: Optional[re.Match]) -> str:
+    if m is None:
+        return texte
+    return (texte[: m.start()] + " " + texte[m.end() :]).strip()
+
+
+def supprimer_dates(texte: str) -> str:
+    m, _ = _trouver_date(texte)
+    return _supprimer_match(texte, m)
+
+
+def supprimer_rubrique(texte: str) -> str:
+    m, _ = _trouver_rubrique(texte)
+    return _supprimer_match(texte, m)
+
+
+def supprimer_image(texte: str) -> str:
+    m, _ = _trouver_image(texte)
+    return _supprimer_match(texte, m)
+
+
+def supprimer_titre_contient(texte: str) -> str:
+    return _supprimer_match(texte, _trouver_titre(texte))
+
+
+def supprimer_exclusions(texte: str) -> str:
+    return _supprimer_match(texte, _trouver_not(texte))
