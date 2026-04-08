@@ -10,6 +10,9 @@ def tokenize(word, stem_function=None) -> str:
     """
     Lower + stem a word using the Snowball algorithm for French
     and remove punctuation.
+    :param word: the word to tokenize
+    :param stem_function: the stemming function
+    Returns the tokenized word
     """
     # 1. Lowercase
     word = word.lower()
@@ -27,6 +30,9 @@ def tokenize(word, stem_function=None) -> str:
 def segmente(article_content, stem_function=None) -> list:
     """
     Call tokenize for every word in an article
+    :param article_content: the content of the article to tokenize
+    :param stem_function: the stemming function
+    Returns a list of words tokenized
     """
     tokenized_article_content = []
     for word in re.split(" |/|'", article_content):
@@ -40,21 +46,29 @@ def segmente(article_content, stem_function=None) -> list:
 def calculate_tf(token, tokenized_doc: list) -> int:
     """
     Calculate the term frequency (tf) of a token in a tokenized document
+    :param token: the token to calculate
+    :param tokenized_doc: the tokenized words in doc
+    Returns the term frequency of the token
     """
     return tokenized_doc.count(token)
 
 
 def calculate_idf(N: int, df: int) -> float:
     """
-    idf_i = log10(N / df_i)
-    N  : total number documents in corpus
-    df : number of documents containing the term
+    Calculate the idf: idf_i = log10(N / df_i)
+    :param N: total number documents in corpus
+    :param df: number of documents containing the term
+    Returns the idf value
     """
     return math.log10(N / df)
 
 
 def calculate_tf_idf(tf: int, N: int, df: int) -> tuple:
     """
+    Calculate the tf idf
+    :param tf: the term frequency
+    :param N: total number documents in corpus
+    :param df: number of documents containing the term
     Return a tuple (tf, idf, tf_idf)
     tf_idf = tf * idf
     """

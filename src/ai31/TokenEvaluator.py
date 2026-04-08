@@ -28,6 +28,7 @@ class TokenEvaluator:
         """
         Calculate (tf, idf, tf_idf) for every token of the document
         :param tokenized_articles: article objects with tokenized text content
+        :param n: the number of articles
         :param df_corpus: dictionary with a token and its number of occurrence
         """
         self.dictionary = {}
@@ -48,6 +49,9 @@ class TokenEvaluator:
                 self.anti_dictionary[(num, token)] = self.dictionary[(num, token)]
 
     def __str__(self) -> str:
+        """
+        Returns the token, TF, IDF, TF-IDF values
+        """
         result = f"{'Article':<10}\t{'Mot':<21}\tTF\t{'IDF':<7}\tTF-IDF\n"
         for (numero, word), (tf, idf, tf_idf) in self.dictionary.items():
             result += f"{numero:<10}\t{word:<21}\t{tf}\t{idf:.4f}\t{tf_idf:.4f}\n"

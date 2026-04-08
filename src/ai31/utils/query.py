@@ -1,12 +1,3 @@
-"""
-Extraction des composantes d'une requête en langage naturel.
-
-Chaque domaine expose :
-- _trouver_*()  : localise le match (privé, partagé entre extraire et supprimer)
-- extraire_*()  : retourne uniquement la valeur extraite
-- supprimer_*() : retourne uniquement le texte nettoyé
-"""
-
 import re
 import io
 import contextlib
@@ -14,53 +5,46 @@ from typing import Optional
 
 from nltk.stem.snowball import FrenchStemmer
 from utils.spellcheck import correct_lemme
-from utils.vocabulaire import MOTS_VIDES_REQUETE, RUBRIQUES_CONNUES
+from utils.vocabulaire import REQUEST_EMPTY_WORDS, RUBRIQUES
 
 _stemmer = FrenchStemmer()
 SEUIL_MIN = 3
 SEUIL_MAX = 4
 SEUIL_PROXIMITE = 25
 
-_MOIS = (
+MONTHS = (
     r"(?:janvier|f[eé]vrier|mars|avril|mai|juin|juillet|ao[uû]t"
     r"|septembre|octobre|novembre|d[eé]cembre)"
 )
-_ANNEE = r"(?:19|20)\d{2}"
-_DATE_FR = rf"\d{{1,2}}\s+{_MOIS}\s+{_ANNEE}"
-_DATE_SLASH = rf"\d{{1,2}}/\d{{1,2}}/(?:19|20)\d{{2}}"
+YEARS = r"(?:19|20)\d{2}"
+FR_DATE = rf"\d{{1,2}}\s+{MONTHS}\s+{YEARS}"
+DATE_SLASH = rf"\d{{1,2}}/\d{{1,2}}/(?:19|20)\d{{2}}"
 
-_DATE_PATTERNS: list[tuple[str, str]] = [
-    (rf"entre\s+le\s+({_DATE_FR})\s+et\s+le\s+({_DATE_FR})", "range"),
-    (rf"entre\s+({_DATE_SLASH})\s+et\s+({_DATE_SLASH})", "range"),
-    (rf"entre\s+({_ANNEE})\s+et\s+({_ANNEE})", "range"),
-    (rf"(?:d[''']après\s+le|après\s+le)\s+({_DATE_FR})", "after"),
-    (rf"après\s+({_DATE_SLASH})", "after"),
-    (rf"après\s+({_DATE_FR})", "after"),
-    (rf"[àa]\s+partir\s+de\s+({_ANNEE})", "after"),
-    (rf"après\s+({_MOIS}\s+{_ANNEE})", "after"),
-    (rf"au\s+mois\s+de\s+({_MOIS}\s+{_ANNEE})", "exact"),
-    (rf"du\s+({_DATE_FR})", "exact"),
-    (rf"en\s+({_MOIS}\s+{_ANNEE})", "exact"),
-    (rf"de\s+l[''']ann[eé]e\s+({_ANNEE})", "exact"),
-    (rf"\ben\s+({_ANNEE})\b", "exact"),
-    (rf"\bde\s+({_ANNEE})\b", "exact"),
-    (rf"\b({_MOIS}\s+{_ANNEE})\b", "exact"),
-    (rf"\b({_ANNEE})\b", "exact"),
+DATE_PATTERNS: list[tuple[str, str]] = [
+    (rf"entre\s+le\s+({FR_DATE})\s+et\s+le\s+({FR_DATE})", "range"),
+    (rf"entre\s+({DATE_SLASH})\s+et\s+({DATE_SLASH})", "range"),
+    (rf"entre\s+({YEARS})\s+et\s+({YEARS})", "range"),
+    (rf"(?:d[''']après\s+le|après\s+le)\s+({FR_DATE})", "after"),
+    (rf"après\s+({DATE_SLASH})", "after"),
+    (rf"après\s+({FR_DATE})", "after"),
+    (rf"[àa]\s+partir\s+de\s+({YEARS})", "after"),
+    (rf"après\s+({MONTHS}\s+{YEARS})", "after"),
+    (rf"au\s+mois\s+de\s+({MONTHS}\s+{YEARS})", "exact"),
+    (rf"du\s+({FR_DATE})", "exact"),
+    (rf"en\s+({MONTHS}\s+{YEARS})", "exact"),
+    (rf"de\s+l[''']ann[eé]e\s+({YEARS})", "exact"),
+    (rf"\ben\s+({YEARS})\b", "exact"),
+    (rf"\bde\s+({YEARS})\b", "exact"),
+    (rf"\b({MONTHS}\s+{YEARS})\b", "exact"),
+    (rf"\b({YEARS})\b", "exact"),
 ]
 
-_PATTERN_SANS_IMAGE = r"\bsans\s+images?\b"
-_PATTERN_AVEC_IMAGE = (
+PATTERN_NO_IMAGE = r"\bsans\s+images?\b"
+PATTERN_WITH_IMAGE = (
     r"\b(?:avec\s+des?\s+images?|contenant\s+une?\s+images?"
     r"|qui\s+ont\s+des?\s+images?|possédant\s+(?:une?\s+)?images?"
     r"|ayant\s+des?\s+images?|une?\s+image)\b"
 )
-
-_PATTERNS_TITRE = [
-    rf"dont\s+le\s+titre\s+contient\s+les?\s+(?:mots?|termes?)\s+[«\"]?([\w\s]+?)[»\"]?"
-    rf"(?:\s+et\s+le\s+(?:mot|terme)\s+[«\"]?([\w\s]+?)[»\"]?)?(?=[,\.?!\s]|$)",
-    r"dont\s+le\s+titre\s+(?:évoque|mentionne|contient)\s+[«\"]?([\w\s]+?)[»\"]?(?=[,\.?!\s]|$)",
-    r"contenant\s+le\s+mot\s+[«\"]?([\w]+)[»\"]?",
-]
 
 _PATTERN_NOT = (
     r"(?:mais|non)\s+pas\s+"
@@ -68,113 +52,127 @@ _PATTERN_NOT = (
 )
 
 
-def _trouver_date(texte: str) -> tuple[Optional[re.Match], str]:
-    for pattern, kind in _DATE_PATTERNS:
-        m = re.search(pattern, texte, re.IGNORECASE)
+def find_date(text: str) -> tuple[Optional[re.Match], str]:
+    """
+    Search date pattern in a text
+    :param text: the text to search in
+    """
+    for pattern, kind in DATE_PATTERNS:
+        m = re.search(pattern, text, re.IGNORECASE)
         if m:
             return m, kind
     return None, ""
 
 
-def _trouver_rubrique(texte: str) -> tuple[Optional[re.Match], Optional[str]]:
-    for rubrique in sorted(RUBRIQUES_CONNUES, key=len, reverse=True):
-        m = re.search(re.escape(rubrique), texte, re.IGNORECASE)
+def find_rubrique(text: str) -> tuple[Optional[re.Match], Optional[str]]:
+    """
+    Search for known rubrique in a text
+    :param text: the text to search in
+    """
+    for rubrique in sorted(RUBRIQUES, key=len, reverse=True):
+        m = re.search(re.escape(rubrique), text, re.IGNORECASE)
         if m:
             return m, rubrique
     return None, None
 
 
-def _trouver_image(texte: str) -> tuple[Optional[re.Match], Optional[bool]]:
-    m = re.search(_PATTERN_SANS_IMAGE, texte, re.IGNORECASE)
+def find_image(text: str) -> tuple[Optional[re.Match], Optional[bool]]:
+    """
+    Search image pattern in a text
+    :param text: the text to search in
+    """
+    m = re.search(PATTERN_NO_IMAGE, text, re.IGNORECASE)
     if m:
         return m, False
-    m = re.search(_PATTERN_AVEC_IMAGE, texte, re.IGNORECASE)
+    m = re.search(PATTERN_WITH_IMAGE, text, re.IGNORECASE)
     if m:
         return m, True
     return None, None
 
 
-def _trouver_titre(texte: str) -> Optional[re.Match]:
-    for pattern in _PATTERNS_TITRE:
-        m = re.search(pattern, texte, re.IGNORECASE)
-        if m:
-            return m
-    return None
-
-
-def _trouver_not(texte: str) -> Optional[re.Match]:
+def find_not(texte: str) -> Optional[re.Match]:
+    """
+    Search not pattern in a text
+    :param text: the text to search in
+    """
     return re.search(_PATTERN_NOT, texte, re.IGNORECASE)
 
-def extraire_dates(texte: str) -> tuple[Optional[str], Optional[str]]:
-    m, kind = _trouver_date(texte)
+def extract_dates(text: str) -> tuple[Optional[str], Optional[str]]:
+    """
+    Extract dates pattern in a text
+    :param text: the text to search in
+    Returns (minimum date, maximum date)
+    """
+    m, kind = find_date(text)
+
     if m is None:
         return None, None
     if kind == "range":
         return m.group(1).strip(), m.group(2).strip()
     if kind == "after":
         return m.group(1).strip(), None
+    
     v = m.group(1).strip()
     return v, v
 
 
-def extraire_rubrique(texte: str) -> Optional[str]:
-    _, rubrique = _trouver_rubrique(texte)
+def extract_rubrique(text: str) -> Optional[str]:
+    """
+    Extract known rubrique in a text
+    :param text: the text to search in
+    Returns rubrique founed
+    """
+    _, rubrique = find_rubrique(text)
     return rubrique
 
 
-def extraire_image(texte: str) -> Optional[bool]:
-    _, value = _trouver_image(texte)
+def extract_image(text: str) -> Optional[bool]:
+    """
+    Extract image pattern in a text
+    :param text: the text to search in
+    Returns if image pattern is found
+    """
+    _, value = find_image(text)
     return value
 
 
-def extraire_titre_contient(texte: str) -> list[str]:
-    m = _trouver_titre(texte)
-    if m is None:
-        return []
-    return [
-        w
-        for grp in m.groups()
-        if grp
-        for w in grp.strip().split()
-        if w.lower() not in MOTS_VIDES_REQUETE and len(w) > 1
-    ]
-
-
-def extraire_operateurs(texte: str) -> list[str]:
+def extract_operateurs(text: str) -> list[str]:
+    """
+    Extract operators pattern in a text
+    :param text: the text to search in
+    Returns a list of operators found
+    """
     operateurs = []
-    if _trouver_not(texte):
+
+    if find_not(text):
         operateurs.append("NOT")
-    if re.search(r"\bou\b|\bsoit\b", texte, re.IGNORECASE):
+    if re.search(r"\bou\b|\bsoit\b", text, re.IGNORECASE):
         operateurs.append("OR")
-    if re.search(r"\bet\b", texte, re.IGNORECASE):
+    if re.search(r"\bet\b", text, re.IGNORECASE):
         operateurs.append("AND")
-    return operateurs or ["AND"]
+    
+    return operateurs
 
 
-def extraire_mots_exclus(texte: str) -> list[str]:
-    m = _trouver_not(texte)
-    if m is None:
-        return []
-    return [
-        w.strip(".,?!'\"«»")
-        for w in m.group(1).strip().split()
-        if w.lower() not in MOTS_VIDES_REQUETE and len(w) > 1
-    ]
-
-
-def extraire_mots_cles(texte: str, inverted_index: dict) -> list[str]:
+def extract_mots_cles(text: str, inverted_index: dict) -> list[str]:
+    """
+    Extract keywords pattern in a text
+    :param text: the text to search in
+    :param inverted_index: dictionary of words in documents
+    Returns a list of keywords
+    """
     lexicon = set(inverted_index.keys())
-    texte = re.sub(r"[?!;:,«»\"\(\)]", " ", texte)
-    texte = re.sub(r"\s+", " ", texte).strip()
+    text = re.sub(r"[?!;:,«»\"\(\)]", " ", text)
+    text = re.sub(r"\s+", " ", text).strip()
 
     mots_cles: list[str] = []
     vus: set[str] = set()
 
-    for mot in re.split(r"[\s/''-]+", texte):
+    for mot in re.split(r"[\s/''-]+", text):
         mot = mot.strip(".,?!;:'\"«»()-")
         mot_lower = mot.lower()
 
-        if not mot or mot_lower in MOTS_VIDES_REQUETE or len(mot) < 2 or mot.isdigit():
+        if not mot or mot_lower in REQUEST_EMPTY_WORDS or len(mot) < 2 or mot.isdigit():
             continue
 
         lemme = _stemmer.stem(mot_lower)
@@ -195,30 +193,52 @@ def extraire_mots_cles(texte: str, inverted_index: dict) -> list[str]:
 
     return mots_cles
 
-def _supprimer_match(texte: str, m: Optional[re.Match]) -> str:
+def remove_match(text: str, m: Optional[re.Match]) -> str:
+    """
+    Remove a regex pattern in a text
+    :param text: the text to search in
+    :param m: regex pattern to remove
+    Returns str without the regex pattern
+    """
     if m is None:
-        return texte
-    return (texte[: m.start()] + " " + texte[m.end() :]).strip()
+        return text
+    return (text[: m.start()] + " " + text[m.end() :]).strip()
 
 
-def supprimer_dates(texte: str) -> str:
-    m, _ = _trouver_date(texte)
-    return _supprimer_match(texte, m)
+def remove_dates(text: str) -> str:
+    """
+    Remove dates pattern in a text
+    :param text: the text to search in
+    Returns str without dates pattern
+    """
+    m, _ = find_date(text)
+    return remove_match(text, m)
 
 
-def supprimer_rubrique(texte: str) -> str:
-    m, _ = _trouver_rubrique(texte)
-    return _supprimer_match(texte, m)
+def remove_rubrique(text: str) -> str:
+    """
+    Remove rubrique in a text
+    :param text: the text to search in
+    Returns str without rubrique
+    """
+    m, _ = find_rubrique(text)
+    return remove_match(text, m)
 
 
-def supprimer_image(texte: str) -> str:
-    m, _ = _trouver_image(texte)
-    return _supprimer_match(texte, m)
+def remove_image(text: str) -> str:
+    """
+    Remove image pattern in a text
+    :param text: the text to search in
+    Returns str without image pattern
+    """
+    m, _ = find_image(text)
+    return remove_match(text, m)
 
 
-def supprimer_titre_contient(texte: str) -> str:
-    return _supprimer_match(texte, _trouver_titre(texte))
-
-
-def supprimer_exclusions(texte: str) -> str:
-    return _supprimer_match(texte, _trouver_not(texte))
+def remove_exclusions(text: str) -> str:
+    """
+    Remove unsignificant words in a text
+    :param text: the text to search in
+    Returns str without unsignificant words
+    """
+    return remove_match(text, find_not(text))

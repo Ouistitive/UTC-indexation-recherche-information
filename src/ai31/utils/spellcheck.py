@@ -4,6 +4,11 @@ from typing import Optional
 def proximity_score_utc(m1: str, m2: str, seuil_min: int, seuil_max: int) -> float:
     """
     Proximity score between two word its based on our what we saw in class
+    :param m1: first word
+    :param m2: second word
+    :param seuil_min: minimum threshold of the proximity score
+    :param seuil_max: maximum threshold of the proximity score
+    Returns the proximity score
     """
     if len(m1) < seuil_min or len(m2) < seuil_min:
         return 0.0
@@ -23,7 +28,12 @@ def prefix_search(
     seuil_proximite: float,
 ) -> list:
     """
-    return all lemme and their score
+    Return all lemme and their score
+    :param lemme: word to correct
+    :param lexicon: Set of all words
+    :param seuil_min: minimum distance threshold
+    :param seuil_max: maximum distance threshold
+    :param seuil_proximite: proximity threshold
     """
     candidates = []
     for lex_lemme in lexicon:
@@ -35,7 +45,10 @@ def prefix_search(
 
 def levenshtein(word1: str, word2: str) -> int:
     """
-    levenshtein distance between two words, with the following costs, accoding to class implementation
+    Levenshtein distance between two words, with the following costs, accoding to class implementation
+    :param word1: first word
+    :param word2: second word
+    Returns the cost of the Levenshtein distance
     """
     m = len(word1)
     n = len(word2)
@@ -74,7 +87,13 @@ def correct_lemme(
     seuil_proximite: float,
 ) -> Optional[str]:
     """
-    If lemme not in lexicon
+    With a word lemmed, find all the words near to this with threshold
+    :param lemme: word to correct
+    :param lexicon: Set of all words
+    :param seuil_min: minimum distance threshold
+    :param seuil_max: maximum distance threshold
+    :param seuil_proximite: proximity threshold
+    Returns all words candidates
     """
     candidates = prefix_search(lemme, lexicon, seuil_min, seuil_max, seuil_proximite)
     print(candidates)

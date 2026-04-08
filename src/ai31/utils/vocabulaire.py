@@ -1,4 +1,4 @@
-RUBRIQUES_CONNUES = [
+RUBRIQUES = [
     "Horizons Enseignement",
     "Horizon Enseignement",
     "En direct des laboratoires",
@@ -10,8 +10,7 @@ RUBRIQUES_CONNUES = [
     "évènement",
 ]
 
-MOTS_VIDES_REQUETE = {
-    # verbes introducteurs
+REQUEST_EMPTY_WORDS = {
     "afficher",
     "affiche",
     "cherche",
@@ -33,7 +32,6 @@ MOTS_VIDES_REQUETE = {
     "souhaite",
     "souhaites",
     "souhaitons",
-    # pronoms
     "je",
     "nous",
     "vous",
@@ -45,7 +43,6 @@ MOTS_VIDES_REQUETE = {
     "cet",
     "cette",
     "ces",
-    # articles
     "un",
     "une",
     "des",
@@ -56,7 +53,6 @@ MOTS_VIDES_REQUETE = {
     "de",
     "d",
     "l",
-    # prépositions / conjonctions
     "au",
     "aux",
     "en",
@@ -76,12 +72,10 @@ MOTS_VIDES_REQUETE = {
     "si",
     "car",
     "donc",
-    # interrogatifs
     "quels",
     "quelles",
     "quel",
     "quelle",
-    # noms génériques de requête
     "articles",
     "article",
     "bulletins",
@@ -94,7 +88,6 @@ MOTS_VIDES_REQUETE = {
     "tout",
     "toutes",
     "toute",
-    # participes liés aux articles
     "parus",
     "paru",
     "parue",
@@ -108,7 +101,6 @@ MOTS_VIDES_REQUETE = {
     "daté",
     "liés",
     "lié",
-    # verbes relatifs
     "parlant",
     "parlent",
     "parle",
@@ -129,14 +121,12 @@ MOTS_VIDES_REQUETE = {
     "possède",
     "portant",
     "porte",
-    # titre / contenu
     "titre",
     "contenu",
     "mot",
     "mots",
     "terme",
     "termes",
-    # opérateurs (ne doivent pas être des mots-clés)
     "ou",
     "et",
     "mais",
@@ -145,7 +135,6 @@ MOTS_VIDES_REQUETE = {
     "pas",
     "aucun",
     "aucune",
-    # auxiliaires et divers
     "avoir",
     "être",
     "est",

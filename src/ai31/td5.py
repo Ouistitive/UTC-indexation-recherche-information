@@ -1,6 +1,6 @@
 import time
 
-from traitement_requete import analyser_requete
+from traitement_requete import analyze_request
 from utils.reader import read_inverted_index
 
 REQUETES_TEST = [
@@ -37,51 +37,39 @@ REQUETES_TEST = [
 ]
 
 
-def _afficher_resultat(result: dict) -> None:
+def print_result(result: dict) -> None:
     print(f"  mots_cles      : {result['mots_cles']}")
     print(f"  rubrique       : {result['rubrique']}")
     print(f"  date_min       : {result['date_min']}")
     print(f"  date_max       : {result['date_max']}")
     print(f"  operateurs     : {result['operateurs']}")
     print(f"  has_image      : {result['has_image']}")
-    print(f"  titre_contient : {result['titre_contient']}")
-    print(f"  mots_exclus    : {result['mots_exclus']}")
 
 
-def _mode_test(inverted_index: dict) -> None:
-    print("=" * 70)
-    print("TESTS AUTOMATIQUES")
-    print("=" * 70)
+def mode_test(inverted_index: dict) -> None:
+    """
+    Analyze request for each request from TD5
+    """
     for i, requete in enumerate(REQUETES_TEST, 1):
         print(f"\n[{i:02d}] {requete}")
-        _afficher_resultat(analyser_requete(requete, inverted_index))
+        print_result(analyze_request(requete, inverted_index))
 
 
-def _mode_interactif(inverted_index: dict) -> None:
-    print("\n" + "=" * 70)
-    print("MODE INTERACTIF  (Ctrl+C pour quitter)")
-    print("=" * 70)
-    while True:
-        try:
-            requete = input("\nRequête : ").strip()
-            if not requete:
-                continue
-            debut = time.time()
-            result = analyser_requete(requete, inverted_index)
-            print(f"\nRésultat ({time.time() - debut:.4f}s) :")
-            _afficher_resultat(result)
-        except KeyboardInterrupt:
-            print("\nAu revoir.")
-            break
+def mode_interactif(inverted_index: dict) -> None:
+    requete = input("\nRequête : ").strip()
+    debut = time.time()
+    result = analyze_request(requete, inverted_index)
+
+    print(f"\nRésultat ({time.time() - debut:.4f}s) :")
+    
+    print_result(result)
 
 
 def td5() -> None:
-    print("Chargement de l'index inversé...")
     inverted_index = read_inverted_index()
-    print(f"Index chargé ({len(inverted_index)} termes).\n")
 
-    _mode_test(inverted_index)
-    _mode_interactif(inverted_index)
+    mode_test(inverted_index)
+    # mode_interactif(inverted_index)
 
 
 if __name__ == "__main__":

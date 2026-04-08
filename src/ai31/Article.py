@@ -29,6 +29,10 @@ class Article:
         self.contact = ""
 
     def from_htm(self, path) -> None:
+        """
+        Initiate all empty attributes, then fill by reading in HTM file path
+        :param path: the path of the HTM to read
+        """
         self.path = path
         self.text_content = read_article(path)
         self.numero_article = path.stem
@@ -53,6 +57,17 @@ class Article:
         texte: str,
         contact: str,
     ) -> None:
+        """
+        Initiate Article with value in parameters
+        :param article: the article number
+        :param bulletin: the bulletin number
+        :param date: the redacted date
+        :param rubrique: the theme of the page
+        :param titre: the title of the article
+        :param auteur: the author
+        :param texte: the text
+        :param contact: the contact
+        """
         self.numero_article = article
         self.numero_bulletin = bulletin
         self.date = date
