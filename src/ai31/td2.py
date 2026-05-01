@@ -7,7 +7,7 @@ from utils.reader import read_articles_from_xml
 
 def td2() -> None:
     """
-    print all articles and generate the XML file.
+    Compute TF-IDF scores, build anti-dictionary, and generate the filtered XML corpus.
     """
     debut = time.time()
     from nltk.stem.snowball import FrenchStemmer

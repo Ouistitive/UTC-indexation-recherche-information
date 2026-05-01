@@ -10,6 +10,8 @@ ROOT = Path(__file__).parents[3] / "data"
 def read_article(path: str) -> str:
     """
     Read and return the full content of a article file
+    :param path: the path to the article
+    Returns str the content of the file
     """
     with open(ROOT / path, "r") as f:
         return f.read()
@@ -26,6 +28,8 @@ def iterate_articles():
 def read_articles_from_xml(stem_function=None) -> list:
     """
     Read the XML file to build all the article objects and returns it
+    :param stem_function: stemming function to stem articles when reading
+    Returns a list of articles
     """
     from Article import Article
 
@@ -61,6 +65,9 @@ def read_articles_from_xml(stem_function=None) -> list:
 
 
 def read_inverted_index() -> dict:
+    """
+    Read the inverted index file
+    """
     path = ROOT / "td3-inverted_index.tsv"
     dictionary = {}
     with open(path, "r") as f:

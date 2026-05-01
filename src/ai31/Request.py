@@ -1,8 +1,13 @@
 from utils.spellcheck import correct_lemme
 from utils.reader import read_inverted_index
 
+
 class Request:
     def search_words(self, stem_function):
+        """
+        Search if words in self.words_dictionary are in the dictionary
+        :param stem_function: the stemming function
+        """
         for mot in self.words_dictionary:
             lemme = stem_function(mot)
 
@@ -23,6 +28,9 @@ class Request:
                     self.words_dictionary[mot] = self.inverted_index[lemme_corrige]
 
     def __init__(self, request, seuil_min, seuil_max, seuil_proximite):
+        """
+        Initiate the request with threshold values
+        """
         self.seuil_min = seuil_min
         self.seuil_max = seuil_max
         self.seuil_proximite = seuil_proximite

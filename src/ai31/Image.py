@@ -24,4 +24,7 @@ class Image:
         )
 
     def __str__(self) -> str:
+        """
+        Returns the url and legend of the image
+        """
         return f"({self.url}, {self.legende})"

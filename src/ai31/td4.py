@@ -11,6 +11,9 @@ SEUIL_PROXIMITE = 25
 
 
 def td4() -> None:
+    """
+    keyword search with stemming and spell correction against the inverted index.
+    """
     print(
         f"  seuilMin={SEUIL_MIN}  seuilMax={SEUIL_MAX}  seuilProximite={SEUIL_PROXIMITE}%"
     )
@@ -20,7 +23,6 @@ def td4() -> None:
 
     stemmer = FrenchStemmer()
     snowball_stem_function = stemmer.stem
-
 
     request = Request(request_content, SEUIL_MIN, SEUIL_MAX, SEUIL_PROXIMITE)
     request.search_words(snowball_stem_function)

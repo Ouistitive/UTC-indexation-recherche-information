@@ -8,6 +8,7 @@ from utils.corpus import build_tokenized_articles
 def substitute(stem_function=None) -> None:
     """
     With the bulletin.xml, removes all meaningless words from anti_dictionary.xml and create bulletins_tokenized.xml
+    :param stem_function: the stemming function
     """
     articles = read_articles_from_xml(stem_function)
     texte = read_article("td2-anti_dictionary.tsv").split("\n")
@@ -73,6 +74,8 @@ def write_inverted_index(index: dict, filename: str) -> None:
     """
     Write inverted index to a TSV file.
     Format: term\tdoc67068.titre, doc67071.texte, ...\tGLOBAL_FREQUENCY
+    :param index: index to write
+    :param filename: filename to write
     """
     output_path = ROOT / filename
     with open(output_path, "w", encoding="utf-8") as f:
@@ -91,8 +94,10 @@ def write_inverted_index(index: dict, filename: str) -> None:
 
 def words_stats(articles, stemmed_articles, filename: str) -> None:
     """
-        Generate a file with Original word, Stemmed word,
-    :return:
+    Generate a file with Original word, Stemmed word,
+    :param articles: list of articles
+    :param stemmed_articles: list of stemmed articles
+    :param filename: filename to read
     """
     output_path = ROOT / (filename + "_lemme.tsv")
     content_articles = build_tokenized_articles(articles)

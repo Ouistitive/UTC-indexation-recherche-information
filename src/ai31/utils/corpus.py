@@ -6,6 +6,7 @@ def build_tokenized_articles(articles: list) -> list:
     """
     Returns a list of tuples (numero_article, tokens).
     Articles already stemmed, so just split.
+    :param articles: List of articles to tokenize
     """
     tokenized_articles = []
     for article in articles:
@@ -57,6 +58,7 @@ def build_inverted_index(articles: list, stem_function=None) -> dict:
 def build_df_corpus(tokenized_articles: list) -> dict:
     """
     Returns {token: number of documents containing this token}
+    :param tokenized_articles: tokenized articles to count
     """
     df_corpus = {}
     for _, tokenized in tokenized_articles:  # tokenized -> list of tokens in an article
