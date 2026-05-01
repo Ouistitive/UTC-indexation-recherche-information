@@ -61,11 +61,14 @@ def mode_interactif(inverted_index: dict) -> None:
     result = analyze_request(requete, inverted_index)
 
     print(f"\nRésultat ({time.time() - debut:.4f}s) :")
-    
+
     print_result(result)
 
 
 def td5() -> None:
+    """
+    Parse natural-language queries into structured search
+    """
     inverted_index = read_inverted_index()
 
     mode_test(inverted_index)

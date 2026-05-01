@@ -11,6 +11,9 @@ SEUIL_PROXIMITE = 25
 
 
 def td4() -> None:
+    """
+    keyword search with stemming and spell correction against the inverted index.
+    """
     print(
         f"  seuilMin={SEUIL_MIN}  seuilMax={SEUIL_MAX}  seuilProximite={SEUIL_PROXIMITE}%"
     )

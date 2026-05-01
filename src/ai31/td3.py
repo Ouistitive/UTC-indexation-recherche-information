@@ -13,7 +13,7 @@ from utils.corpus import build_inverted_index
 
 def td3() -> None:
     """
-    print all articles and generate the XML file.
+    Lemmatize the corpus and build the inverted index.
     """
     debut = time.time()
     from nltk.stem.snowball import FrenchStemmer
